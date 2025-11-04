@@ -1,0 +1,35 @@
+﻿@model IEnumerable<AdManagementMVC.Models.Ad>
+
+@{
+    ViewData["Title"] = "Alla annonser";
+}
+
+<h2 class="text-center my-4">Alla annonser</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Rubrik</th>
+            <th>Innehåll</th>
+            <th>Pris på vara</th>
+            <th>Annonspris</th>
+            <th>Annonsör</th>
+            <th>Ort</th>
+            <th>Typ</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ad in Model)
+        {
+            <tr>
+                <td>@ad.Title</td>
+                <td>@ad.Content</td>
+                <td>@ad.ItemPrice kr</td>
+                <td>@ad.AdPrice kr</td>
+                <td>@ad.AdvertiserName</td>
+                <td>@ad.City</td>
+                <td>@(ad.IsCompany ? "Företag" : "Prenumerant")</td>
+            </tr>
+        }
+    </tbody>
+</table>

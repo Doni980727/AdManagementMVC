@@ -1,0 +1,185 @@
+﻿@model AdCreationViewModel
+
+@{
+    ViewData["Title"] = "Skapa Annons";
+}
+
+<h2 class="text-center my-4">Skapa Annons</h2>
+
+<!-- Formulär för att välja användartyp -->
+<form asp-action="FetchSubscriber" method="post" class="mb-4">
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="UserType" value="subscriber" checked id="subscriberRadio" />
+        <label class="form-check-label" for="subscriberRadio">Prenumerant</label>
+    </div>
+    <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="UserType" value="company" id="companyRadio" />
+        <label class="form-check-label" for="companyRadio">Företag</label>
+    </div>
+
+    <!-- Prenumerant-sektion -->
+    <div id="subscriberSection" class="mt-3">
+        <div class="form-group">
+            <label for="SubscriptionNumber">Prenumerationsnummer:</label>
+            <input asp-for="SubscriptionNumber" class="form-control" id="SubscriptionNumber" />
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Hämta Info</button>
+    </div>
+</form>
+
+<!-- Formulär för att skapa annons -->
+<form asp-action="SubmitAd" method="post">
+    <input type="hidden" asp-for="UserType" />
+    <input type="hidden" asp-for="SubscriptionNumber" />
+
+    <!-- Användarinformation -->
+    <div class="form-group">
+        <label for="firstName">Förnamn:</label>
+        <input asp-for="FirstName" class="form-control" id="firstName" />
+    </div>
+    <div class="form-group">
+        <label for="lastName">Efternamn:</label>
+        <input asp-for="LastName" class="form-control" id="lastName" />
+    </div>
+    <div class="form-group">
+        <label for="PhoneNumber">Telefonnummer:</label>
+        <input asp-for="PhoneNumber" class="form-control" id="PhoneNumber" />
+    </div>
+    <div class="form-group">
+        <label for="Address">Adress:</label>
+        <input asp-for="Address" class="form-control" id="Address" />
+    </div>
+    <div class="form-group">
+        <label for="PostalCode">Postnummer:</label>
+        <input asp-for="PostalCode" class="form-control" id="PostalCode" />
+    </div>
+    <div class="form-group">
+        <label for="City">Ort:</label>
+        <input asp-for="City" class="form-control" id="City" />
+    </div>
+
+    <button type="button" id="updateBtn" class="btn btn-primary mt-2">Spara ändringar</button>
+
+    <!-- Företagsfält -->
+    <div id="companyFields" class="mt-4" style="display:none;">
+        <div class="form-group">
+            <label for="OrganizationNumber">Org.nr:</label>
+            <input asp-for="OrganizationNumber" class="form-control" id="OrganizationNumber" />
+        </div>
+        <div class="form-group">
+            <label for="InvoiceAddress">Fakturaadress:</label>
+            <input asp-for="InvoiceAddress" class="form-control" id="InvoiceAddress" />
+        </div>
+    </div>
+
+    <!-- Annonsinformation -->
+    <h4 class="mt-4">Annons</h4>
+    <div class="form-group">
+        <label for="Title">Rubrik:</label>
+        <input asp-for="Title" class="form-control" id="Title" />
+    </div>
+    <div class="form-group">
+        <label for="Content">Innehåll:</label>
+        <textarea asp-for="Content" class="form-control" id="Content"></textarea>
+    </div>
+    <div class="form-group">
+        <label for="ItemPrice">Pris på vara:</label>
+        <input asp-for="ItemPrice" class="form-control" id="ItemPrice" />
+    </div>
+    <p><strong>Annonspris: kr</strong></p>
+
+    <button type="submit" class="btn btn-success mt-3">Skapa Annons</button>
+</form>
+
+<!-- Script för att visa/dölja företag/prenumerant -->
+<script>
+        document.addEventListener("DOMContentLoaded", () => {
+        const radios = document.querySelectorAll("input[name='UserType']");
+        const companyFields = document.getElementById("companyFields");
+        const subscriberSection = document.getElementById("subscriberSection");
+        const updateBtn = document.getElementById("updateBtn");
+
+        function resetFields() {
+            const inputs = document.querySelectorAll("input:not([type='radio']):not([type='hidden'])");
+            const textareas = document.querySelectorAll("textarea");
+            inputs.forEach(input => input.value = "");
+            textareas.forEach(textarea => textarea.value = "");
+        }
+
+        function updateAdPrice(userType) {
+            const price = userType === "company" ? 40 : 0;
+            const adPriceElement = document.querySelector("strong").lastChild;
+            if (adPriceElement) {
+                adPriceElement.textContent = ` Annonspris: ${price} kr`;
+            }
+        }
+
+        function toggleUpdateButton(userType) {
+            updateBtn.style.display = userType === "subscriber" ? "inline-block" : "none";
+        }
+
+        radios.forEach(radio => {
+            radio.addEventListener("change", () => {
+                const selectedType = radio.value;
+                const isCompany = selectedType === "company";
+
+                companyFields.style.display = isCompany ? "block" : "none";
+                subscriberSection.style.display = isCompany ? "none" : "block";
+
+                document.querySelector("input[name='UserType'][type='hidden']").value = selectedType;
+                resetFields();
+                updateAdPrice(selectedType);
+                toggleUpdateButton(selectedType);
+            });
+        });
+
+        // Init
+        const checkedRadio = document.querySelector("input[name='UserType']:checked");
+        if (checkedRadio) {
+            updateAdPrice(checkedRadio.value);
+            toggleUpdateButton(checkedRadio.value);
+        }
+    });
+
+    function toggleEditForm() {
+        const form = document.getElementById("editSubscriberForm");
+        form.style.display = form.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("updateBtn").addEventListener("click", async () => {
+        const dto = {
+            subscriptionNumber: document.getElementById("SubscriptionNumber").value,
+            firstName: document.getElementById("firstName").value,
+            lastName: document.getElementById("lastName").value,
+            phoneNumber: document.getElementById("PhoneNumber").value,
+            address: document.getElementById("Address").value,
+            postalCode: document.getElementById("PostalCode").value,
+            city: document.getElementById("City").value
+        };
+
+        try {
+            const response = await fetch('/Ad/UpdateSubscriber', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(dto)
+            });
+
+            if (response.ok) {
+                alert("Prenumerantinfon har uppdaterats!");
+                document.getElementById("firstName").value = dto.firstName;
+                document.getElementById("lastName").value = dto.lastName;
+                document.getElementById("PhoneNumber").value = dto.phoneNumber;
+                document.getElementById("Address").value = dto.address;
+                document.getElementById("PostalCode").value = dto.postalCode;
+                document.getElementById("City").value = dto.city;
+            } else {
+                const error = await response.text();
+                alert("Fel vid uppdatering: " + error);
+            }
+        } catch (error) {
+            alert("Nätverksfel: " + error);
+        }
+    });
+</script>
